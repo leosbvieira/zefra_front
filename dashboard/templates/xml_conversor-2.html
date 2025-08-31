@@ -1,0 +1,183 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor XML</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+    
+        body {
+            margin-left: 50px; /* Added to push the body content to the right of the sidebar */
+            padding-top: 70px; /* Adjusted to prevent the content from hiding under the navbar */
+            padding-right: 10%;
+            padding-bottom: 2%;
+            padding-left: 10%;
+        }
+    
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            top: 70px; /* Aligned with the bottom of the navbar */
+            left: 0;
+            bottom: 0;
+            background: #2d353c;
+            color: #ffffff;
+            z-index: 998;
+            overflow-y: auto; /* Enables scrolling for long sidebars */
+        }
+    
+        #sidebar ul {
+            padding: 20px;
+            margin: 0;
+        }
+    
+        #sidebar ul li {
+            padding: 10px;
+        }
+    
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+            display: block; /* Ensures the entire area of the list item is clickable */
+        }
+    
+        #sidebar ul li a:hover {
+            color: #00aaff;
+            background-color: rgba(255, 255, 255, 0.1); /* Subtle hover effect */
+        }
+    
+        #main {
+            padding: 20px;
+        }
+    
+        .content-block {
+            margin-bottom: 20px;
+        }
+    
+        @media (max-width: 768px) {
+            body {
+                margin-left: 0; /* Resets the margin for smaller devices */
+            }
+    
+            #sidebar {
+                width: 100%;
+                position: static; /* Makes the sidebar flow with the document */
+            }
+    
+            .plot-container {
+                margin-left: 0;
+            }
+        }
+
+        .alert {
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+        }
+
+        .alert-error {
+            color: white;
+            background-color: red;
+            border-color: red;
+        }
+        
+    </style>
+</head>
+
+<body>
+
+    {% load static %}
+    <div class="dark-blue-bar">
+        <img src="{% static 'pegasus.png' %}" alt="Icon" style="height: 70px; margin-left: 0px; margin-top: 0px;">
+        <a href="{% url 'settings' %}">
+            <img src="{% static 'gear_icon.png' %}" alt="Settings" style="height: 30px; margin-left:1350px;"> 
+        </a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">   
+                <!-- <div class="toggle-btn-container">
+                    <div class="toggle-btn">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                </div>  -->
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <h1 class="mb-4">XML Generator</h1>
+
+        <div class="alert alert-info">
+            <strong>Instruções:</strong>
+            <p>Os campos abaixo são referente às informações do Fundo, do Custodiante e do Cedente. Para preencher corretamente você deve:</p>
+            <ul>
+                <li>Não modificar o arquivo excel baixado, caso contrário não será possível criar o XML.</li>
+                <li>Preencher as informações conforme consta no documento de aquisição, liquidação ou aditamento.</li>
+                {% comment %} <li>Preencher o CNPJ formatado, como: 00.000.000/0000-00.</li> {% endcomment %}
+                <li>No campo <i>Tipo Pessoa Cedente</i> J e F se referem a Jurídica e Física, respectivamente.</li>
+                <li>Garanta que o conteúdo das linhas sem valores do arquivo Excel tenha sido excluídos ou deletados.</li>
+            </ul>
+        </div>
+
+        <a href="{% url 'xml_template_download' %}" class="btn btn-success mb-3">Download Template</a>
+
+        <div class="content-block">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <button type="submit" class="btn btn-primary">Seguinte</button>
+            </form>
+        </div>
+
+    </div>
+    
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CNAB Rules</title>
+</head>
+<body>
+    <h1>CNAB Rules</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" name="download_header">Download Cnab Template</button>
+        <input type="submit" value="Submit">
+    </form>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download CNAB</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        body {
+            margin-left: 50px; /* Added to push the body content to the right of the sidebar */
+            padding-top: 70px; /* Adjusted to prevent the content from hiding under the navbar */
+            padding-right: 10%;
+            padding-bottom: 2%;
+            padding-left: 10%;
+        }
+
+        .content-block {
+            margin-bottom: 20px;
+        }
+
+        .plot-container {
+            width: 100%;
+            height: 600px;
+            margin-left: 200px;
+        }
+
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            height: 100%;
+            background: #2d353c;
+            color: #ffffff;
+            left: -200px; /* hide sidebar by default */
+            transition: left 0.3s ease-in-out;
+            z-index: 998;
+        }
+
+        @media (min-width: 768px) {
+            #sidebar {
+                left: 0; 
+            }
+        }
+
+        #sidebar.active {
+            left: 0;
+        }
+
+        #sidebar ul {
+            padding: 20px;
+        }
+
+        #sidebar ul li {
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        #sidebar ul li a:hover {
+            color: #00aaff;
+        }
+
+        #content {
+            transition: margin-left .3s;
+            margin-left: 0px;
+        }
+
+        @media (min-width: 768px) {
+            #content {
+                margin-left: 200px; 
+            }
+        }
+
+        #content.active {
+            margin-left: 200px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .plot-container {
+                margin-left: 0; 
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% load static %}
+    <div class="dark-blue-bar">
+        <img src="{% static 'pegasus.png' %}" alt="Icon" style="height: 70px; margin-left: 0px; margin-top: 0px;">
+        <a href="{% url 'settings' %}">
+            <img src="{% static 'gear_icon.png' %}" alt="Settings" style="height: 30px; margin-left:1350px;"> 
+        </a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">   
+                <!-- <div class="toggle-btn-container">
+                    <div class="toggle-btn">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                </div>  -->
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+        <h1 class="mb-4">Resumo Arquivo CNAB</h1>
+    
+        <div class="content-block">
+            <table class="table table-striped">
+                <tbody>
+                    <tr>
+                        <td><strong>Valor Nominal Total:</strong></td>
+                        <td>{{ total_face_value }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Valor Presente Total:</strong></td>
+                        <td>{{ total_present_value }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Parcelas Totais:</strong></td>
+                        <td>{{ total_installments }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    
+        <a href="{% url 'download_cnab' %}" class="btn btn-primary">Download Arquivo CNAB</a>
+    </div>
+</body>
+</html>

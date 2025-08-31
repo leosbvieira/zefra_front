@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor XML</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        body {
+            margin-left: 50px;
+            padding-top: 70px;
+            padding-right: 10%;
+            padding-bottom: 2%;
+            padding-left: 10%;
+        }
+
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            background: #2d353c;
+            color: #ffffff;
+            z-index: 998;
+            overflow-y: auto;
+        }
+
+        #sidebar ul {
+            padding: 20px;
+            margin: 0;
+        }
+
+        #sidebar ul li {
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+            display: block;
+        }
+
+        #sidebar ul li a:hover {
+            color: #00aaff;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #main {
+            padding: 20px;
+        }
+
+        .content-block {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                margin-left: 0;
+            }
+
+            #sidebar {
+                width: 100%;
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% load static %}
+    <div class="dark-blue-bar">
+        <img src="{% static 'pegasus.png' %}" alt="Icon" style="height: 70px; margin-left: 0px; margin-top: 0px;">
+        <a href="{% url 'settings' %}">
+            <img src="{% static 'gear_icon.png' %}" alt="Settings" style="height: 30px; margin-left:1350px;"> 
+        </a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+        <h1 class="mb-4">Envio de Arquivos</h1>
+        <div class="content-block">
+            <form method="post" action="{% url 'send_files-2' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="action">Tipo de Arquivo:</label>
+                    <select class="form-control" id="action" name="action">
+                        <option>CADASTRO</option>
+                        <option>ATUALIZACAO</option>
+                        <option>DOCUMENTO</option>
+                        <option>REMESSA</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="file">Arquivo (.xlsx):</label>
+                    <input type="file" class="form-control-file" id="file" name="file" accept=".xlsx">
+                </div>
+                <button type="submit" class="btn btn-primary">Próximo   </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

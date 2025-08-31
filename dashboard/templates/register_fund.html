@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register Fund</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        body {
+            margin-left: 50px; /* Added to push the body content to the right of the sidebar */
+            padding-top: 70px; /* Adjusted to prevent the content from hiding under the navbar */
+            padding-right: 10%;
+            padding-bottom: 2%;
+            padding-left: 10%;
+        }
+
+        .content-block {
+            margin-bottom: 20px;
+        }
+
+        .plot-container {
+            width: 100%;
+            height: 600px;
+            margin-left: 30px;
+        }
+
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            height: 100%;
+            background: #2d353c;
+            color: #ffffff;
+            left: -200px; /* hide sidebar by default */
+            transition: left 0.3s ease-in-out;
+            z-index: 998;
+        }
+
+        @media (min-width: 768px) {
+            #sidebar {
+                left: 0; 
+            }
+        }
+
+        #sidebar.active {
+            left: 0;
+        }
+
+        #sidebar ul {
+            padding: 20px;
+        }
+
+        #sidebar ul li {
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        #sidebar ul li a:hover {
+            color: #00aaff;
+        }
+
+        #content {
+            transition: margin-left .3s;
+            margin-left: 0px;
+        }
+
+        @media (min-width: 768px) {
+            #content {
+                margin-left: 200px; 
+            }
+        }
+
+        #content.active {
+            margin-left: 200px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .plot-container {
+                margin-left: 0; 
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% load static %}
+    <div class="dark-blue-bar">
+        <img src="{% static 'pegasus.png' %}" alt="Icon" style="height: 70px; margin-left: 0px; margin-top: 0px;">
+        <a href="{% url 'settings' %}">
+            <img src="{% static 'gear_icon.png' %}" alt="Settings" style="height: 30px; margin-left:1350px;"> 
+        </a>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">   
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+        <h1 class="mb-4">Registrar Fundo</h1>
+
+        <div class="alert alert-info">
+            <strong>Instruções:</strong>
+            <ul>
+                <li>A data de início será utilizada como o primeiro dia para recuperar informações a respeito do fundo.</li>
+                <li>A data de fim será utilizada para recuperar as informações dos atuais cotistas. Caso seja um final de semana será pego o último dia útil anterior a data preenchida.</li>
+            </ul>
+        </div>
+
+        {% if user.is_superuser %}
+        <form method="post" class="content-block">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger mt-2">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="{{ form.cnpj_fundo.id_for_label }}">{{ form.cnpj_fundo.label }}</label>
+                {{ form.cnpj_fundo }}
+                {% if form.cnpj_fundo.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.cnpj_fundo.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.nome_fundo.id_for_label }}">{{ form.nome_fundo.label }}</label>
+                {{ form.nome_fundo }}
+                {% if form.nome_fundo.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.nome_fundo.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.administradora.id_for_label }}">{{ form.administradora.label }}</label>
+                {{ form.administradora }}
+                {% if form.administradora.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.administradora.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.data_inicio_operacao.id_for_label }}">{{ form.data_inicio_operacao.label }}</label>
+                {{ form.data_inicio_operacao }}
+                {% if form.data_inicio_operacao.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.data_inicio_operacao.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.data_fim_operacao.id_for_label }}">{{ form.data_fim_operacao.label }}</label>
+                {{ form.data_fim_operacao }}
+                {% if form.data_fim_operacao.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.data_fim_operacao.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.token.id_for_label }}">{{ form.token.label }}</label>
+                {{ form.token }}
+                {% if form.token.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.token.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.login.id_for_label }}">{{ form.login.label }}</label>
+                {{ form.login }}
+                {% if form.login.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.login.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.handshake.id_for_label }}">{{ form.handshake.label }}</label>
+                {{ form.handshake }}
+                {% if form.handshake.errors %}
+                    <div class="alert alert-danger mt-2">
+                        {{ form.handshake.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            <!-- Repeat the same for the other fields -->
+            <button type="submit" class="btn btn-primary">Criar Fundo</button>
+            {% if error_message %}
+                <div class="alert alert-danger mt-2">
+                    {{ error_message }}
+                </div>
+            {% endif %}
+        </form>
+        
+        {% else %}
+        <p>You must be a superuser to register a new fund.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

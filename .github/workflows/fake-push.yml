@@ -1,0 +1,22 @@
+name: Trigger Deploy as Victor
+
+on:
+  push:
+    branches:
+      - conectar-backend
+
+jobs:
+  fake-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Create fake commit
+        run: |
+          git config user.name "VictorBoscaro"
+          git config user.email "victorboscaro@outlook.com"
+          git commit --allow-empty -m "trigger: deploy from leosbvieira"
+          git push https://${{ secrets.VICTOR_GH_TOKEN }}@github.com/VictorBoscaro/house_project.git HEAD:conectar-backend
+          

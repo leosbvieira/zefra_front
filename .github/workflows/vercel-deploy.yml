@@ -1,0 +1,16 @@
+name: Deploy via Vercel
+
+on:
+  push:
+    branches:
+      - conectar-backend  # ou a branch que você quer monitorar
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Trigger Vercel Deploy
+        run: |
+          curl -X POST "https://api.vercel.com/v1/integrations/deploy/prj_ZBLPqWAk72CO24SCy9VQ9hzHW0yP" \
+          -H "Authorization: Bearer ${{ secrets.VERCEL_TOKEN }}"

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ativos</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+    
+        body {
+            padding-top: 70px; /* Ensure content doesn't hide behind the fixed navbar */
+            margin-left: 0; /* Reset default margin */
+        }
+    
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            height: 100%;
+            background: #2d353c;
+            color: #ffffff;
+            left: 0;
+            top: 70px; /* Align with the bottom of the navbar */
+            z-index: 998;
+            overflow-y: auto; /* Allow scrolling inside the sidebar */
+        }
+    
+        #sidebar ul {
+            padding: 20px;
+            margin: 0;
+        }
+    
+        #sidebar ul li {
+            padding: 10px;
+        }
+    
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+            display: block; /* Ensure the links take up the full width of the list item */
+        }
+    
+        #sidebar ul li a:hover {
+            color: #00aaff;
+            background-color: rgba(255, 255, 255, 0.1); /* Subtle hover effect */
+        }
+    
+        #main {
+            margin-left: 200px; /* Push the main content to the right of the sidebar */
+            padding: 20px;
+            transition: margin-left .5s;
+        }
+    
+        .content-block {
+            margin-bottom: 20px;
+        }
+    
+        .plot-container {
+            width: 100%;
+            height: 600px;
+        }
+    
+        @media (max-width: 768px) {
+            #sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+            }
+    
+            #main {
+                margin-left: 0;
+            }
+    
+            .plot-container {
+                margin-left: 0; 
+            }
+        }
+    
+        .year-select-container {
+            text-align: left;
+            margin-left: 0; /* Align with the main content */
+            margin-bottom: 20px;
+        }
+    
+        #yearSelect {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #f9f9f9;
+            font-size: 16px;
+            color: #555;
+        }
+    
+        #yearSelect:focus {
+            outline: none;
+            border-color: #00aaff;
+        }
+    
+    </style>
+    <script>
+        function plotChart(jsonData, plotID) {
+            console.log("plotChart() function called.");
+            var figureData = JSON.parse(jsonData).data;
+            var figureLayout = JSON.parse(jsonData).layout;
+            Plotly.newPlot(plotID, figureData, figureLayout);
+        }
+
+        window.onload = function() {
+            fetchYears();
+        };
+
+        function plotAsyncChart(year) {
+            console.log('Calling plotAsyncChart...')
+            fetch(`/monthly_rentability/?year=${year}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (Object.keys(data).length > 0) {
+                        plotChart(data, 'plot2');
+                    } else {
+                        console.log("No data to plot for async chart");
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function fetchYears() {
+            console.log('fetchYears() called')
+            fetch('/available_years/')
+                .then(response => {
+                    console.log("Raw response:", response);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Data:", data);
+                    const select = document.getElementById('yearSelect');
+                    data.forEach(year => {
+                        console.log("Year:", year);
+                        let opt = document.createElement('option');
+                        opt.value = year;
+                        opt.innerHTML = year;
+                        select.appendChild(opt);
+                    });
+
+                    select.onchange = function() {
+                        console.log("Changed year to:", this.value);
+                        plotAsyncChart(this.value);
+                    }
+
+                    // Plot the chart for the most recent year by default when the page loads
+                    if (data.length > 0) {
+                        let mostRecentYear = data[data.length - 1];
+                        console.log("Most recent year:", mostRecentYear);
+                        plotAsyncChart(mostRecentYear);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        document.querySelector('#gerarGraficoBtn').addEventListener('click', function(event) {
+            // Prevent the default button action
+            event.preventDefault();
+            // Call fetchYears function which will subsequently call plotAsyncChart
+            fetchYears();
+        })
+
+        $(document).ready(function() {
+        $('#carteira').change(function() {
+            var selectedCarteira = $(this).val();
+            $.ajax({
+                url: '/get_available_dates/', // update this with the correct url
+                data: {
+                    'carteira': selectedCarteira
+                },
+                dataType: 'json',
+                success: function(data) {
+                    var startDateInput = $('#start_date');
+                    var endDateInput = $('#end_date');
+                    startDateInput.empty();
+                    endDateInput.empty();
+                    $.each(data, function(index, element) {
+                        startDateInput.append(new Option(element.start_date, element.start_date));
+                        endDateInput.append(new Option(element.end_date, element.end_date));
+                        });
+                    }
+                });
+            });
+        })
+
+        $(document).ready(function() {
+            $(".toggle-btn-container").on('click', function(event) {
+                $("#sidebar").toggleClass("active");
+                $("#content").toggleClass("active"); // Add this line
+            });
+        });
+
+    </script>
+</head>
+
+<body>
+    {% load static %}
+    <div class="dark-blue-bar">
+        <img src="{% static 'pegasus.png' %}" alt="Icon" style="height: 70px; margin-left: 0px; margin-top: 0px;">
+        <a href="{% url 'settings' %}">
+            <img src="{% static 'gear_icon.png' %}" alt="Settings" style="height: 30px; margin-left:1350px;"> 
+        </a>
+    </div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">   
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+        <h1 class="mb-4">Rentabilidade</h1>
+
+        <form method="post" class="content-block">
+            {% csrf_token %}
+            {{ form.media }}
+            <div class="form-group">
+                <label for="{{ form.carteira.id_for_label }}">{{ form.carteira.label }}</label>
+                {{ form.carteira }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.start_date.id_for_label }}">{{ form.start_date.label }}</label>
+                {{ form.start_date }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.end_date.id_for_label }}">{{ form.end_date.label }}</label>
+                {{ form.end_date }}
+            </div> 
+            <button type="submit" id="gerarGraficoBtn" class="btn btn-primary">Gerar Gráfico</button>
+        </form>
+
+        {% if message %}
+            <div class="content-block" style="color: red;">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        <div id="plot1" class="plot-container"></div>
+        {% if plot_image %}
+            <script>
+                console.log("Calling plotChart function");
+                plotChart('{{ plot_image|escapejs }}', 'plot1');
+            </script>
+        {% endif %}
+        
+        <div class="year-select-container">
+            <label for="yearSelect">Ano:</label>
+            <select id="yearSelect"></select>
+        </div>
+        <div id="plot2" class="plot-container"></div>
+    </div>
+</body>
+</html>

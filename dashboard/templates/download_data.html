@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Data Download Interface</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .dark-blue-bar {
+            background-color: rgb(0, 0, 106);
+            height: 70px;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        body {
+            margin-left: 50px; /* Added to push the body content to the right of the sidebar */
+            padding-top: 70px; /* Adjusted to prevent the content from hiding under the navbar */
+            padding-right: 10%;
+            padding-bottom: 2%;
+            padding-left: 10%;
+        }
+
+        .content-block {
+            margin-bottom: 20px;
+        }
+
+        .plot-container {
+            width: 100%;
+            height: 600px;
+            margin-left: 200px;
+        }
+
+        #sidebar {
+            position: fixed;
+            width: 200px;
+            height: 100%;
+            background: #2d353c;
+            color: #ffffff;
+            left: -200px; /* hide sidebar by default */
+            transition: left 0.3s ease-in-out;
+            z-index: 998;
+        }
+
+        @media (min-width: 768px) {
+            #sidebar {
+                left: 0; 
+            }
+        }
+
+        #sidebar.active {
+            left: 0;
+        }
+
+        #sidebar ul {
+            padding: 20px;
+        }
+
+        #sidebar ul li {
+            padding: 10px;
+        }
+
+        #sidebar ul li a {
+            font-size: 1rem;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        #sidebar ul li a:hover {
+            color: #00aaff;
+        }
+
+        #content {
+            transition: margin-left .3s;
+            margin-left: 0px;
+        }
+
+        @media (min-width: 768px) {
+            #content {
+                margin-left: 200px; 
+            }
+        }
+
+        #content.active {
+            margin-left: 200px;
+        }
+
+        #main {
+            transition: margin-left .5s;
+            padding: 20px;
+        }
+
+        .description-box {
+            background: #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .description-title {
+            color: #007bff;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eeeeee;
+            padding-bottom: 10px;
+        }
+
+        .description-content p {
+            margin-bottom: 10px;
+            line-height: 1.6; /* Improving readability with increased line height */
+            color: #333333; /* Darker text for better contrast */
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</head>
+<body>
+    <div class="dark-blue-bar">
+        <img src="logo.png" alt="Icon" style="height: 70px; margin-left: 10px; margin-top: 0px;">
+    </div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div id="sidebar">   
+                <!-- <div class="toggle-btn-container">
+                    <div class="toggle-btn">
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                        <div class="bar"></div>
+                    </div>
+                </div>  -->
+                <ul>
+                    <li><a href="{% url 'funds_overview' %}" data-toggle="tab">Visão Geral</a></li>
+                    <li><a href="{% url 'fund_view' %}" data-toggle="tab">Rentabilidade</a></li>
+                    <li><a href="{% url 'cnab_conversor-1' %}" data-toggle="tab">Conversor CNAB</a></li>
+                    <li><a href="{% url 'xml_conversor-1' %}" data-toggle="tab">Conversor XML</a></li>
+                    <li><a href="{% url 'send_files' %}" data-toggle="tab">Enviar Arquivos</a></li>
+                    <li><a href="{% url 'download_data' %}" data-toggle="tab">Baixar Arquivos</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="main">
+
+
+        <h1 class="mb-4">Descrição das Tabelas</h1>
+        <div class="description-box">
+            <div class="description-content">
+                <p><strong>Cotas Fundo:</strong> Tabela que indica o valor e a quantidade de cotas de uma classe de cotista do fundo. Cada linha é um dia de uma classe de cotista.</p>
+                <p><strong>Extrato Bancário:</strong> Tabela que indica as transações de um fundo. Cada linha é uma entrada ou saída de caixa.</p>
+                <p><strong>Contas a Pagar:</strong> Tabela que representa as contas a pagar em determinado dia. Cada linha é um tipo pagamento por dia.</p>
+                <p><strong>Contas a Receber:</strong> Tabela que representa as contas a receber em determinado dia. Cada linha é um tipo recebimento por dia.</p>
+                <p><strong>Disponibilidade:</strong> Tabela que representa o valor disponível em determinado dia. Cada linha é o valor disponível em uma instituição por dia.</p>
+                <p><strong>Compromissada:</strong> Tabela que representa a quantidade de títulos comprados em determinado dia. Cada linha é um tipo de título comprado por dia.</p>
+                <p><strong>Cotas Aplicadas:</strong> Tabela que representa...</p>
+                <p><strong>Liquidação:</strong> Tabela que representa os títulos vendidos em determinado dia. Cada linha é a liquidação de um título.</p>
+                <p><strong>Aquisição:</strong> Tabela que representa os títulos adquiridos em determinado dia. Cada linha é a aquisição de um título.</p>
+                <!-- Add more descriptions as needed -->
+            </div>
+        </div>
+
+        <h1 class="mb-4">Baixar Dados</h1>
+        {% if error_message %}
+            <div class="alert alert-danger" role="alert">
+                {{ error_message }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'download_data' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Selecione as Tabelas:</label>
+                <select class="form-control" name="tables" multiple>
+                    <option value="CotasFundo">Cotas Fundo</option>
+                    <option value="ExtratoBanco">Extrato Bancário</option>
+                    <option value="ContasPagar">Contas a Pagar</option>
+                    <option value="ContasReceber">Contas a Receber</option>
+                    <option value="Disponibilidade">Disponibilidade</option>
+                    <option value="Compromissada">Compromissada</option>
+                    <option value="CotasAplicadas">Cotas Aplicadas</option>
+                    <option value="ArquivoLiquidacao">Liquidação</option>
+                    <option value="ArquivoAquisicao">Aquisição</option>
+                </select>
+                <small class="form-text text-muted">Hold down the Ctrl (windows) or Command (Mac) button to select multiple options.</small>
+            </div>
+            <div class="form-group">
+                <label for="startDate">Data Início:</label>
+                <input type="date" class="form-control" name="startDate" required>
+            </div>
+            <div class="form-group">
+                <label for="endDate">Data Fim:</label>
+                <input type="date" class="form-control" name="endDate" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Baixar Dados</button>
+        </form>
+    </div>
+</body>
+<script>
+    $(document).ready(function(){
+        $('[data-toggle="tooltip"]').tooltip(); 
+    });
+</script>
+</html>
